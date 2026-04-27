@@ -15,7 +15,7 @@ app.use(helmet({
   contentSecurityPolicy: {
     directives: {
       ...helmet.contentSecurityPolicy.getDefaultDirectives(),
-      "frame-ancestors": ["'self'", "http://localhost:*", "http://127.0.0.1:*"],
+      "frame-ancestors": ["'self'", "http://localhost:*", "http://127.0.0.1:*", process.env.CLIENT_URL],
     },
   },
   crossOriginResourcePolicy: { policy: "cross-origin" },
@@ -26,20 +26,24 @@ app.use(cors({
   origin: (origin, callback) => {
     if (!origin) return callback(null, true);
     
+    // Normalize origin by removing trailing slash
+    const normalizedOrigin = origin.replace(/\/$/, "");
+    
     const allowedOrigins = [
       /^http:\/\/localhost:\d+$/, 
       /^http:\/\/127\.0\.0\.1:\d+$/,
-      process.env.CLIENT_URL
-    ];
+      process.env.CLIENT_URL ? process.env.CLIENT_URL.replace(/\/$/, "") : null
+    ].filter(Boolean);
     
     const isAllowed = allowedOrigins.some(pattern => {
-      if (pattern instanceof RegExp) return pattern.test(origin);
-      return pattern === origin;
+      if (pattern instanceof RegExp) return pattern.test(normalizedOrigin);
+      return pattern === normalizedOrigin;
     });
     
     if (isAllowed) {
       callback(null, true);
     } else {
+      console.error(`CORS BLOCKED: Origin ${origin} not in allowed list:`, allowedOrigins);
       callback(new Error('Not allowed by CORS'));
     }
   },

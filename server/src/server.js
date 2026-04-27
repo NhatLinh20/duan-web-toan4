@@ -33,7 +33,11 @@ const startServer = async () => {
       console.log(`Backend Server đang chạy tại cổng ${PORT}`);
     });
   } catch (err) {
-    console.error('Lỗi khởi động Server:', err);
+    console.error('CRITICAL ERROR: Không thể khởi động server!');
+    console.error('Chi tiết lỗi:', err.message);
+    if (err.name === 'MongooseServerSelectionError') {
+      console.error('GỢI Ý: Hãy kiểm tra IP Whitelist trên MongoDB Atlas (thêm 0.0.0.0/0).');
+    }
     process.exit(1);
   }
 };

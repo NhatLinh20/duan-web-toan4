@@ -58,8 +58,8 @@ const registerUser = async (req, res) => {
       // Set cookie
       res.cookie('jwt', refreshToken, {
         httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
-        sameSite: 'Strict',
+        secure: true,
+        sameSite: 'None',
         maxAge: 7 * 24 * 60 * 60 * 1000 // 7 days
       });
 
@@ -116,8 +116,8 @@ const loginUser = async (req, res) => {
     // Set HTTP-Only Cookie
     res.cookie('jwt', refreshToken, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'Strict',
+      secure: true,
+      sameSite: 'None',
       maxAge: 7 * 24 * 60 * 60 * 1000 // 7 days
     });
 
@@ -176,7 +176,7 @@ const logoutUser = async (req, res) => {
   }
 
   // Clear cookie
-  res.clearCookie('jwt', { httpOnly: true, sameSite: 'Strict', secure: process.env.NODE_ENV === 'production' });
+  res.clearCookie('jwt', { httpOnly: true, sameSite: 'None', secure: true });
   res.status(200).json({ message: 'Đăng xuất thành công' });
 };
 
